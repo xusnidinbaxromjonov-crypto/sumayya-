@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Summayya</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@900&family=Playfair+Display:ital,wght@1,900&family=Montserrat:wght@200;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: linear-gradient(135deg, #8a642a, #f7ef8a, #ae8625, #f7ef8a, #5d4a1f);
+            --gold-solid: #d4af37;
+            --bg: #000;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background: var(--bg); color: #fff;
+            font-family: 'Montserrat', sans-serif; overflow: hidden;
+        }
+
+        /* ============ 1. SACRED GLOW INTRO (KIRISH) ============ */
+        #intro-layer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #2c2c0e 0%, #000 100%);
+            z-index: 9999; display: flex; justify-content: center; align-items: center;
+        }
+
+        .intro-logo {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 7rem; font-weight: 900; letter-spacing: 50px;
+            color: transparent;
+            background: var(--gold); -webkit-background-clip: text;
+            filter: blur(25px); opacity: 0;
+            animation: oracleReveal 4.5s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+        }
+
+        @keyframes oracleReveal {
+            0% { opacity: 0; filter: blur(25px); letter-spacing: 50px; transform: scale(0.9); }
+            50% { opacity: 1; filter: blur(10px); letter-spacing: 25px; }
+            100% { opacity: 1; filter: blur(0px); letter-spacing: 15px; transform: scale(1); }
+        }
+
+        /* ============ 2. ASOSIY DISPLAY ============ */
+        #app {
+            opacity: 0; display: flex; width: 100%; height: 100vh;
+            perspective: 2000px; padding: 30px; gap: 30px; box-sizing: border-box;
+        }
+
+        #bg-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+
+        /* CHAP PANEL (KATTA RASM) */
+        .left-panel {
+            flex: 1.2; position: relative;
+            border-radius: 40px; overflow: hidden;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 0 50px rgba(0,0,0,1);
+        }
+
+        #big-img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: opacity 1s ease-in-out, transform 8s linear;
+        }
+
+        .dish-caption {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            background: linear-gradient(transparent, rgba(0,0,0,0.95));
+            padding: 60px 40px;
+        }
+
+        .dish-caption h1 {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 4.5rem; margin: 0; color: #f7ef8a;
+            text-shadow: 0 0 30px rgba(174, 134, 37, 0.8);
+        }
+
+        /* O'NG PANEL (RO'YXAT) */
+        .right-panel {
+            flex: 0.8; background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(30px);
+            border-radius: 40px; border: 1px solid rgba(174, 134, 37, 0.2);
+            padding: 40px; display: flex; flex-direction: column;
+        }
+
+        .category-name {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 2rem; color: #ae8625; letter-spacing: 8px;
+            text-transform: uppercase; text-align: center; margin-bottom: 30px;
+            border-bottom: 1px solid rgba(174, 134, 37, 0.3); padding-bottom: 15px;
+        }
+
+        .menu-item {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; padding: 15px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(174, 134, 37, 0.1);
+            border-radius: 20px; opacity: 0; transform: translateX(50px);
+            transition: 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .menu-item.active { opacity: 1; transform: translateX(0); }
+
+        .item-main-info { display: flex; align-items: center; gap: 20px; }
+
+        /* KICHIK RASMLAR */
+        .thumb-img {
+            width: 80px; height: 80px; border-radius: 12px;
+            object-fit: cover; border: 1px solid var(--gold-solid);
+        }
+
+        .item-info h3 { font-size: 1.6rem; margin: 0; font-family: 'Playfair Display'; font-style: italic; }
+        .item-info p { color: #888; font-size: 0.9rem; margin: 5px 0 0; }
+
+        .price-box {
+            font-size: 1.8rem; font-weight: 700; color: #f7ef8a;
+            background: rgba(174, 134, 37, 0.15);
+            padding: 10px 20px; border-radius: 12px;
+            white-space: nowrap;
+        }
+
+        .flash-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #fff; opacity: 0; pointer-events: none; z-index: 2000;
+        }
+        .flash-anim { animation: flash-hit 0.6s ease-out; }
+        @keyframes flash-hit { 0% { opacity: 0; } 50% { opacity: 0.3; } 100% { opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div id="intro-layer">
+        <h1 class="intro-logo">SUMAYYA</h1>
+    </div>
+
+    <div class="flash-overlay" id="flash"></div>
+
+    <div id="app">
+        <canvas id="bg-canvas"></canvas>
+        
+        <div class="left-panel">
+            <img src="" id="big-img">
+            <div class="dish-caption">
+                <h1 id="big-name">QIYMALI KABOB</h1>
+                <p style="color:#ae8625; font-size: 1.2rem; letter-spacing: 5px;">EXCEPTIONAL TASTE</p>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="category-name" id="cat-title">SULTONONA TAOMLAR</div>
+            <div id="item-list"></div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            for(let i=0; i<100; i++) particles.push({
+                x: Math.random()*canvas.width, y: Math.random()*canvas.height,
+                size: Math.random()*2, speed: Math.random()*0.5+0.2
+            });
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "rgba(174, 134, 37, 0.4)";
+            particles.forEach(p => {
+                p.y -= p.speed;
+                if(p.y < 0) p.y = canvas.height;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+            });
+            requestAnimationFrame(animateCanvas);
+        }
+
+        // --- TAOMLAR MA'LUMOTI ---
+        const data = [
+            { cat: "pizza", name: "sumayya pizza", price: "100.000", img: "./images/.jpg" },
+            { cat: "pizza", name: "kombo pizza", price: "90.000", img: "./images/a.jpg" },
+            { cat: "pizza", name: "Peperoni pizza", price: "60.000/80.000", img: "./images/q.jpg" },
+            { cat: "pizza", name: "Tovuq qo’ziqorin pizza", price: "75.000", img: "./images/t.jpg" },
+            { cat: "pizza", name: "Donar pizza", price: "   85.000", img: "./images/e.jpg" },
+
+           { cat: "kaboblar", name: "Kuzu konfit", price: "320.000", img: "./images/c.jpg" },
+            { cat: "kaboblar", name: "Kuzu konfit", price: "320.000", img: "./images/x.jpg" },
+            { cat: "kaboblar", name: "Perzola premium", price: "320.000", img: "./images/b.jpg" },
+            { cat: "kaboblar", name: "8x person mangal", price: "600.000", img: "./images/f.jpg" },
+            { cat: "kaboblar", name: "4x person mangal", price: "300.000", img: "./images/h.jpg" },
+
+            { cat: "salatlar", name: "mujiskoy kapriz", price: "42.000", img: "./images/kaprz.jpg" },
+            { cat: "salatlar", name: "Achuchuk", price: "20.000", img: "./images/w.jpg" },
+            { cat: "salatlar", name: "yaponiskiy", price: "44.000", img: "./images/s.jpg" },
+            { cat: "salatlar", name: "Choban salati", price: "25.000", img: "./images/m.jpg" },
+            { cat: "salatlar", name: "grecheskiy", price: "36.000", img: "./images/v.jpg" },
+            { cat: "salatlar", name: "Gruziya", price: "28.000", img: "./images/z.jpg" },
+            { cat: "salatlar", name: "qarsildoq baqlajonlar", price: "38.000", img: "./images/d.jpg" },
+        ];
+    
+
+        let page = 0;
+        const perPage = 5;
+
+        function updateMenu() {
+            const flash = document.getElementById('flash');
+            flash.classList.add('flash-anim');
+            setTimeout(() => flash.classList.remove('flash-anim'), 600);
+
+            const start = page * perPage;
+            const items = data.slice(start, start + perPage);
+            const main = items[0];
+
+            // Chap tomondagi katta rasm
+            const bigImg = document.getElementById('big-img');
+            bigImg.style.opacity = '0';
+            setTimeout(() => {
+                bigImg.src = main.img;
+                document.getElementById('big-name').innerText = main.name.toUpperCase();
+                document.getElementById('cat-title').innerText = main.cat;
+                bigImg.style.opacity = '1';
+            }, 500);
+
+            // O'ng tomondagi ro'yxat (rasmlari bilan)
+            const list = document.getElementById('item-list');
+            list.innerHTML = '';
+            items.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'menu-item';
+                div.innerHTML = `
+                    <div class="item-main-info">
+                        <img src="${item.img}" class="thumb-img">
+                        <div class="item-info">
+                            <h3>${item.name}</h3>
+                            <p>Luxury Dining Experience</p>
+                        </div>
+                    </div>
+                    <div class="price-box">${item.price}</div>
+                `;
+                list.appendChild(div);
+                setTimeout(() => div.classList.add('active'), idx * 100 + 600);
+            });
+
+            page = (page + 1) % Math.ceil(data.length / perPage);
+        }
+
+        window.onload = () => {
+            initCanvas();
+            animateCanvas();
+            setTimeout(() => {
+                document.getElementById('intro-layer').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('intro-layer').style.display = 'none';
+                    document.getElementById('app').style.opacity = '1';
+                    updateMenu();
+                    setInterval(updateMenu, 5000);
+                }, 1500);
+            }, 4500);
+        };
+    </script>
+</body>
+</html>
